@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<!-- saved from url=(0054)file:///C:/Users/shoht/Downloads/denki_keiki_test.html -->
+<html lang="ja"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>指示電気計器マトリックス テスト</title>
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --surface: #ffffff;
+    --surface2: #f0f2f6;
+    --border: #d0d5e0;
+    --border2: #b0b8cc;
+    --text: #1a2035;
+    --text2: #4a5470;
+    --text3: #8090b0;
+    --accent: #2563eb;
+    --accent-bg: #eff6ff;
+    --accent-border: #93c5fd;
+    --success: #16a34a;
+    --success-bg: #f0fdf4;
+    --success-border: #86efac;
+    --danger: #dc2626;
+    --danger-bg: #fef2f2;
+    --danger-border: #fca5a5;
+    --radius: 8px;
+    --radius-sm: 4px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: "Noto Sans JP", "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.6;
+    min-height: 100vh;
+    padding: 2rem 1rem;
+  }
+
+  .page-header {
+    max-width: 1100px;
+    margin: 0 auto 1.5rem;
+  }
+
+  .page-header h1 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 0.25rem;
+  }
+
+  .page-header p {
+    font-size: 0.85rem;
+    color: var(--text2);
+  }
+
+  .card {
+    max-width: 1100px;
+    margin: 0 auto;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+
+  .score-bar {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.85rem 1.25rem;
+    background: var(--surface2);
+    border-bottom: 1px solid var(--border);
+    flex-wrap: wrap;
+  }
+
+  .score-label { font-size: 0.8rem; color: var(--text2); }
+
+  .score-num {
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--accent);
+    min-width: 70px;
+  }
+
+  .btn-row { display: flex; gap: 0.5rem; margin-left: auto; flex-wrap: wrap; }
+
+  .btn {
+    font-size: 0.8rem;
+    padding: 0.4rem 1rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border2);
+    background: var(--surface);
+    color: var(--text);
+    cursor: pointer;
+    font-family: inherit;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .btn:hover { background: var(--surface2); border-color: var(--accent); }
+  .btn.primary {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+  .btn.primary:hover { background: #1d4ed8; }
+
+  .tbl-wrap { overflow-x: auto; }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.8rem;
+  }
+
+  th, td {
+    border: 1px solid var(--border);
+    padding: 0.5rem 0.6rem;
+    vertical-align: middle;
+    text-align: center;
+  }
+
+  th {
+    background: var(--surface2);
+    font-weight: 600;
+    color: var(--text2);
+    font-size: 0.75rem;
+    white-space: nowrap;
+    position: sticky;
+    top: 0;
+    z-index: 1;
+  }
+
+  th .sub {
+    font-weight: 400;
+    font-size: 0.68rem;
+    color: var(--text3);
+    display: block;
+  }
+
+  td.name-cell {
+    font-weight: 600;
+    text-align: left;
+    background: var(--surface2);
+    white-space: normal;
+    word-break: break-all;
+    width: 90px;
+    min-width: 90px;
+    color: var(--text);
+    font-size: 0.78rem;
+  }
+
+  td.sel-cell {
+    min-width: 120px;
+    width: 120px;
+    position: relative;
+  }
+
+  td.sel-cell select {
+    width: 100%;
+    font-size: 0.75rem;
+    padding: 0.25rem 0.3rem;
+    border: 1px solid var(--border2);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    color: var(--text);
+    font-family: inherit;
+    cursor: pointer;
+  }
+
+  td.sel-cell.correct { background: var(--success-bg); }
+  td.sel-cell.correct select {
+    background: var(--success-bg);
+    border-color: var(--success-border);
+    color: var(--success);
+  }
+
+  td.sel-cell.wrong { background: var(--danger-bg); }
+  td.sel-cell.wrong select {
+    background: var(--danger-bg);
+    border-color: var(--danger-border);
+    color: var(--danger);
+  }
+
+  .ans-hint {
+    display: none;
+    margin-top: 0.3rem;
+    font-size: 0.68rem;
+    color: var(--success);
+    background: var(--success-bg);
+    border: 1px solid var(--success-border);
+    border-radius: var(--radius-sm);
+    padding: 0.2rem 0.4rem;
+    text-align: left;
+    line-height: 1.4;
+    word-break: break-all;
+  }
+  .ans-hint.show { display: block; }
+
+  /* 用途セル */
+  td.usage-cell {
+    min-width: 160px;
+    width: 160px;
+    padding: 0.5rem 0.6rem;
+    text-align: left;
+  }
+  td.usage-cell.correct { background: var(--success-bg); }
+  td.usage-cell.wrong   { background: var(--danger-bg); }
+
+  .usage-grid { display: flex; flex-direction: column; gap: 2px; }
+
+  .usage-item {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.75rem;
+    padding: 1px 3px;
+    border-radius: 3px;
+  }
+
+  .usage-item input[type=checkbox] {
+    width: 13px;
+    height: 13px;
+    cursor: pointer;
+    accent-color: var(--accent);
+    flex-shrink: 0;
+  }
+
+  .usage-item label { cursor: pointer; color: var(--text); line-height: 1.3; }
+  .usage-item.u-ok label { color: var(--success); font-weight: 600; }
+  .usage-item.u-ng label { color: var(--danger); font-weight: 600; }
+
+  .usage-verdict {
+    display: inline-block;
+    font-size: 0.7rem;
+    font-weight: 600;
+    margin-top: 4px;
+    padding: 1px 6px;
+    border-radius: 3px;
+  }
+  .usage-verdict.ok { background: var(--success-bg); color: var(--success); border: 1px solid var(--success-border); }
+  .usage-verdict.ng { background: var(--danger-bg);  color: var(--danger);  border: 1px solid var(--danger-border); }
+
+  .usage-ans-hint {
+    display: none;
+    margin-top: 4px;
+    font-size: 0.68rem;
+    color: var(--success);
+    background: var(--success-bg);
+    border: 1px solid var(--success-border);
+    border-radius: var(--radius-sm);
+    padding: 0.25rem 0.4rem;
+    line-height: 1.5;
+  }
+  .usage-ans-hint.show { display: block; }
+
+  .footer-note {
+    max-width: 1100px;
+    margin: 0.75rem auto 0;
+    font-size: 0.72rem;
+    color: var(--text3);
+  }
+</style>
+</head>
+<body>
+
+<div class="page-header">
+  <h1>指示電気計器マトリックス テスト</h1>
+  <p>各計器の動作原理・指示値・DC/AC・主な用途・主な特徴をすべて答えてください。</p>
+</div>
+
+<div class="card">
+  <div class="score-bar">
+    <span class="score-label">正解数</span>
+    <span class="score-num" id="score">0 / 40</span>
+    <div class="btn-row">
+      <button class="btn primary" onclick="checkAll()">採点する</button>
+      <button class="btn" onclick="toggleAnswers()">答えを見る／隠す</button>
+      <button class="btn" onclick="resetAll()">リセット</button>
+    </div>
+  </div>
+
+  <div class="tbl-wrap">
+    <table id="main-table">
+      <thead>
+        <tr>
+          <th style="width:90px">計器名称</th>
+          <th style="width:130px">動作原理</th>
+          <th style="width:105px">指示値の種類</th>
+          <th style="width:105px">DC / AC</th>
+          <th style="width:160px">主な用途<span class="sub">（該当するものをすべて選択）</span></th>
+          <th style="width:140px">主な特徴</th>
+        </tr>
+      </thead>
+      <tbody id="tbody"><tr>
+      <td class="name-cell">永久磁石可動コイル形</td>
+      <td class="sel-cell" id="tc_pri_0"><select id="sel_pri_0" data-ans="固定磁石と可動コイルの磁界の相互作用"><option value="">---</option><option value="各種電気量を直流信号に変換して測定">各種電気量を直流信号に変換して測定</option><option value="固定磁石と可動コイルの磁界の相互作用">固定磁石と可動コイルの磁界の相互作用</option><option value="整流器で直流に変換後、可動コイル形で測定">整流器で直流に変換後、可動コイル形で測定</option><option value="固定コイルの磁界と可動鉄片の吸引力">固定コイルの磁界と可動鉄片の吸引力</option><option value="熱電対の起電力を可動コイル形で測定">熱電対の起電力を可動コイル形で測定</option><option value="静電力（帯電した電極間の引力・斥力）">静電力（帯電した電極間の引力・斥力）</option><option value="可動コイルと固定コイルの磁界の相互作用">可動コイルと固定コイルの磁界の相互作用</option><option value="回転磁界と渦電流の相互作用">回転磁界と渦電流の相互作用</option></select><div class="ans-hint" id="hint_sel_pri_0">✓ 正解：固定磁石と可動コイルの磁界の相互作用</div></td>
+      <td class="sel-cell" id="tc_rd_0"><select id="sel_rd_0" data-ans="平均値"><option value="">---</option><option value="実効値">実効値</option><option value="各種電気量">各種電気量</option><option value="平均値">平均値</option><option value="平均値（実効値目盛）">平均値（実効値目盛）</option></select><div class="ans-hint" id="hint_sel_rd_0">✓ 正解：平均値</div></td>
+      <td class="sel-cell" id="tc_da_0"><select id="sel_da_0" data-ans="DC（直流）"><option value="">---</option><option value="DC（直流）">DC（直流）</option><option value="AC（交流）">AC（交流）</option><option value="AC/DC（交直両用）">AC/DC（交直両用）</option></select><div class="ans-hint" id="hint_sel_da_0">✓ 正解：DC（直流）</div></td>
+      <td class="usage-cell" id="tc_us_0"><div class="usage-grid">
+        <div class="usage-item" id="uitem_0_電圧計">
+          <input type="checkbox" id="cb_0_電圧計">
+          <label for="cb_0_電圧計">電圧計</label>
+        </div>
+        <div class="usage-item" id="uitem_0_電流計">
+          <input type="checkbox" id="cb_0_電流計">
+          <label for="cb_0_電流計">電流計</label>
+        </div>
+        <div class="usage-item" id="uitem_0_電力計">
+          <input type="checkbox" id="cb_0_電力計">
+          <label for="cb_0_電力計">電力計</label>
+        </div>
+        <div class="usage-item" id="uitem_0_電力量計">
+          <input type="checkbox" id="cb_0_電力量計">
+          <label for="cb_0_電力量計">電力量計</label>
+        </div>
+        <div class="usage-item" id="uitem_0_抵抗計">
+          <input type="checkbox" id="cb_0_抵抗計">
+          <label for="cb_0_抵抗計">抵抗計</label>
+        </div>
+        <div class="usage-item" id="uitem_0_温度計">
+          <input type="checkbox" id="cb_0_温度計">
+          <label for="cb_0_温度計">温度計</label>
+        </div>
+        <div class="usage-item" id="uitem_0_回転計">
+          <input type="checkbox" id="cb_0_回転計">
+          <label for="cb_0_回転計">回転計</label>
+        </div>
+        <div class="usage-item" id="uitem_0_周波数計">
+          <input type="checkbox" id="cb_0_周波数計">
+          <label for="cb_0_周波数計">周波数計</label>
+        </div>
+        <div class="usage-item" id="uitem_0_力率計">
+          <input type="checkbox" id="cb_0_力率計">
+          <label for="cb_0_力率計">力率計</label>
+        </div>
+        <div class="usage-item" id="uitem_0_位相計">
+          <input type="checkbox" id="cb_0_位相計">
+          <label for="cb_0_位相計">位相計</label>
+        </div><div id="uverd_0"></div><div class="usage-ans-hint" id="uans_0"></div></div></td>
+      <td class="sel-cell" id="tc_ft_0"><select id="sel_ft_0" data-ans="高感度／外部磁界の影響小／消費電力小"><option value="">---</option><option value="丈夫で安価／直流は誤差大で使用不可">丈夫で安価／直流は誤差大で使用不可</option><option value="高感度／外部磁界の影響小／消費電力小">高感度／外部磁界の影響小／消費電力小</option><option value="高感度で周波数特性が良い。波形歪みの影響を受ける">高感度で周波数特性が良い。波形歪みの影響を受ける</option><option value="各種電気量を直流信号に変換する。遠隔測定や記録に適する">各種電気量を直流信号に変換する。遠隔測定や記録に適する</option><option value="交流・直流両用の精密電力計として使用可">交流・直流両用の精密電力計として使用可</option><option value="構造が堅牢でトルクが大きい。周波数特性は良くない">構造が堅牢でトルクが大きい。周波数特性は良くない</option><option value="入力インピーダンスが極めて高く、高電圧測定に適する">入力インピーダンスが極めて高く、高電圧測定に適する</option><option value="高周波まで測定可能で真の実効値を示す。過負荷に弱い">高周波まで測定可能で真の実効値を示す。過負荷に弱い</option></select><div class="ans-hint" id="hint_sel_ft_0">✓ 正解：高感度／外部磁界の影響小／消費電力小</div></td>
+    </tr><tr>
+      <td class="name-cell">可動鉄片形</td>
+      <td class="sel-cell" id="tc_pri_1"><select id="sel_pri_1" data-ans="固定コイルの磁界と可動鉄片の吸引力"><option value="">---</option><option value="各種電気量を直流信号に変換して測定">各種電気量を直流信号に変換して測定</option><option value="固定コイルの磁界と可動鉄片の吸引力">固定コイルの磁界と可動鉄片の吸引力</option><option value="回転磁界と渦電流の相互作用">回転磁界と渦電流の相互作用</option><option value="整流器で直流に変換後、可動コイル形で測定">整流器で直流に変換後、可動コイル形で測定</option><option value="固定磁石と可動コイルの磁界の相互作用">固定磁石と可動コイルの磁界の相互作用</option><option value="可動コイルと固定コイルの磁界の相互作用">可動コイルと固定コイルの磁界の相互作用</option><option value="静電力（帯電した電極間の引力・斥力）">静電力（帯電した電極間の引力・斥力）</option><option value="熱電対の起電力を可動コイル形で測定">熱電対の起電力を可動コイル形で測定</option></select><div class="ans-hint" id="hint_sel_pri_1">✓ 正解：固定コイルの磁界と可動鉄片の吸引力</div></td>
+      <td class="sel-cell" id="tc_rd_1"><select id="sel_rd_1" data-ans="実効値"><option value="">---</option><option value="平均値">平均値</option><option value="実効値">実効値</option><option value="各種電気量">各種電気量</option><option value="平均値（実効値目盛）">平均値（実効値目盛）</option></select><div class="ans-hint" id="hint_sel_rd_1">✓ 正解：実効値</div></td>
+      <td class="sel-cell" id="tc_da_1"><select id="sel_da_1" data-ans="AC（交流）"><option value="">---</option><option value="DC（直流）">DC（直流）</option><option value="AC（交流）">AC（交流）</option><option value="AC/DC（交直両用）">AC/DC（交直両用）</option></select><div class="ans-hint" id="hint_sel_da_1">✓ 正解：AC（交流）</div></td>
+      <td class="usage-cell" id="tc_us_1"><div class="usage-grid">
+        <div class="usage-item" id="uitem_1_電圧計">
+          <input type="checkbox" id="cb_1_電圧計">
+          <label for="cb_1_電圧計">電圧計</label>
+        </div>
+        <div class="usage-item" id="uitem_1_電流計">
+          <input type="checkbox" id="cb_1_電流計">
+          <label for="cb_1_電流計">電流計</label>
+        </div>
+        <div class="usage-item" id="uitem_1_電力計">
+          <input type="checkbox" id="cb_1_電力計">
+          <label for="cb_1_電力計">電力計</label>
+        </div>
+        <div class="usage-item" id="uitem_1_電力量計">
+          <input type="checkbox" id="cb_1_電力量計">
+          <label for="cb_1_電力量計">電力量計</label>
+        </div>
+        <div class="usage-item" id="uitem_1_抵抗計">
+          <input type="checkbox" id="cb_1_抵抗計">
+          <label for="cb_1_抵抗計">抵抗計</label>
+        </div>
+        <div class="usage-item" id="uitem_1_温度計">
+          <input type="checkbox" id="cb_1_温度計">
+          <label for="cb_1_温度計">温度計</label>
+        </div>
+        <div class="usage-item" id="uitem_1_回転計">
+          <input type="checkbox" id="cb_1_回転計">
+          <label for="cb_1_回転計">回転計</label>
+        </div>
+        <div class="usage-item" id="uitem_1_周波数計">
+          <input type="checkbox" id="cb_1_周波数計">
+          <label for="cb_1_周波数計">周波数計</label>
+        </div>
+        <div class="usage-item" id="uitem_1_力率計">
+          <input type="checkbox" id="cb_1_力率計">
+          <label for="cb_1_力率計">力率計</label>
+        </div>
+        <div class="usage-item" id="uitem_1_位相計">
+          <input type="checkbox" id="cb_1_位相計">
+          <label for="cb_1_位相計">位相計</label>
+        </div><div id="uverd_1"></div><div class="usage-ans-hint" id="uans_1"></div></div></td>
+      <td class="sel-cell" id="tc_ft_1"><select id="sel_ft_1" data-ans="丈夫で安価／直流は誤差大で使用不可"><option value="">---</option><option value="高感度／外部磁界の影響小／消費電力小">高感度／外部磁界の影響小／消費電力小</option><option value="高感度で周波数特性が良い。波形歪みの影響を受ける">高感度で周波数特性が良い。波形歪みの影響を受ける</option><option value="高周波まで測定可能で真の実効値を示す。過負荷に弱い">高周波まで測定可能で真の実効値を示す。過負荷に弱い</option><option value="丈夫で安価／直流は誤差大で使用不可">丈夫で安価／直流は誤差大で使用不可</option><option value="各種電気量を直流信号に変換する。遠隔測定や記録に適する">各種電気量を直流信号に変換する。遠隔測定や記録に適する</option><option value="入力インピーダンスが極めて高く、高電圧測定に適する">入力インピーダンスが極めて高く、高電圧測定に適する</option><option value="構造が堅牢でトルクが大きい。周波数特性は良くない">構造が堅牢でトルクが大きい。周波数特性は良くない</option><option value="交流・直流両用の精密電力計として使用可">交流・直流両用の精密電力計として使用可</option></select><div class="ans-hint" id="hint_sel_ft_1">✓ 正解：丈夫で安価／直流は誤差大で使用不可</div></td>
+    </tr><tr>
+      <td class="name-cell">電流力計形</td>
+      <td class="sel-cell" id="tc_pri_2"><select id="sel_pri_2" data-ans="可動コイルと固定コイルの磁界の相互作用"><option value="">---</option><option value="熱電対の起電力を可動コイル形で測定">熱電対の起電力を可動コイル形で測定</option><option value="整流器で直流に変換後、可動コイル形で測定">整流器で直流に変換後、可動コイル形で測定</option><option value="回転磁界と渦電流の相互作用">回転磁界と渦電流の相互作用</option><option value="静電力（帯電した電極間の引力・斥力）">静電力（帯電した電極間の引力・斥力）</option><option value="可動コイルと固定コイルの磁界の相互作用">可動コイルと固定コイルの磁界の相互作用</option><option value="固定コイルの磁界と可動鉄片の吸引力">固定コイルの磁界と可動鉄片の吸引力</option><option value="固定磁石と可動コイルの磁界の相互作用">固定磁石と可動コイルの磁界の相互作用</option><option value="各種電気量を直流信号に変換して測定">各種電気量を直流信号に変換して測定</option></select><div class="ans-hint" id="hint_sel_pri_2">✓ 正解：可動コイルと固定コイルの磁界の相互作用</div></td>
+      <td class="sel-cell" id="tc_rd_2"><select id="sel_rd_2" data-ans="実効値"><option value="">---</option><option value="各種電気量">各種電気量</option><option value="平均値（実効値目盛）">平均値（実効値目盛）</option><option value="平均値">平均値</option><option value="実効値">実効値</option></select><div class="ans-hint" id="hint_sel_rd_2">✓ 正解：実効値</div></td>
+      <td class="sel-cell" id="tc_da_2"><select id="sel_da_2" data-ans="AC/DC（交直両用）"><option value="">---</option><option value="AC（交流）">AC（交流）</option><option value="DC（直流）">DC（直流）</option><option value="AC/DC（交直両用）">AC/DC（交直両用）</option></select><div class="ans-hint" id="hint_sel_da_2">✓ 正解：AC/DC（交直両用）</div></td>
+      <td class="usage-cell" id="tc_us_2"><div class="usage-grid">
+        <div class="usage-item" id="uitem_2_電圧計">
+          <input type="checkbox" id="cb_2_電圧計">
+          <label for="cb_2_電圧計">電圧計</label>
+        </div>
+        <div class="usage-item" id="uitem_2_電流計">
+          <input type="checkbox" id="cb_2_電流計">
+          <label for="cb_2_電流計">電流計</label>
+        </div>
+        <div class="usage-item" id="uitem_2_電力計">
+          <input type="checkbox" id="cb_2_電力計">
+          <label for="cb_2_電力計">電力計</label>
+        </div>
+        <div class="usage-item" id="uitem_2_電力量計">
+          <input type="checkbox" id="cb_2_電力量計">
+          <label for="cb_2_電力量計">電力量計</label>
+        </div>
+        <div class="usage-item" id="uitem_2_抵抗計">
+          <input type="checkbox" id="cb_2_抵抗計">
+          <label for="cb_2_抵抗計">抵抗計</label>
+        </div>
+        <div class="usage-item" id="uitem_2_温度計">
+          <input type="checkbox" id="cb_2_温度計">
+          <label for="cb_2_温度計">温度計</label>
+        </div>
+        <div class="usage-item" id="uitem_2_回転計">
+          <input type="checkbox" id="cb_2_回転計">
+          <label for="cb_2_回転計">回転計</label>
+        </div>
+        <div class="usage-item" id="uitem_2_周波数計">
+          <input type="checkbox" id="cb_2_周波数計">
+          <label for="cb_2_周波数計">周波数計</label>
+        </div>
+        <div class="usage-item" id="uitem_2_力率計">
+          <input type="checkbox" id="cb_2_力率計">
+          <label for="cb_2_力率計">力率計</label>
+        </div>
+        <div class="usage-item" id="uitem_2_位相計">
+          <input type="checkbox" id="cb_2_位相計">
+          <label for="cb_2_位相計">位相計</label>
+        </div><div id="uverd_2"></div><div class="usage-ans-hint" id="uans_2"></div></div></td>
+      <td class="sel-cell" id="tc_ft_2"><select id="sel_ft_2" data-ans="交流・直流両用の精密電力計として使用可"><option value="">---</option><option value="交流・直流両用の精密電力計として使用可">交流・直流両用の精密電力計として使用可</option><option value="構造が堅牢でトルクが大きい。周波数特性は良くない">構造が堅牢でトルクが大きい。周波数特性は良くない</option><option value="入力インピーダンスが極めて高く、高電圧測定に適する">入力インピーダンスが極めて高く、高電圧測定に適する</option><option value="丈夫で安価／直流は誤差大で使用不可">丈夫で安価／直流は誤差大で使用不可</option><option value="高感度／外部磁界の影響小／消費電力小">高感度／外部磁界の影響小／消費電力小</option><option value="高周波まで測定可能で真の実効値を示す。過負荷に弱い">高周波まで測定可能で真の実効値を示す。過負荷に弱い</option><option value="高感度で周波数特性が良い。波形歪みの影響を受ける">高感度で周波数特性が良い。波形歪みの影響を受ける</option><option value="各種電気量を直流信号に変換する。遠隔測定や記録に適する">各種電気量を直流信号に変換する。遠隔測定や記録に適する</option></select><div class="ans-hint" id="hint_sel_ft_2">✓ 正解：交流・直流両用の精密電力計として使用可</div></td>
+    </tr><tr>
+      <td class="name-cell">静電形</td>
+      <td class="sel-cell" id="tc_pri_3"><select id="sel_pri_3" data-ans="静電力（帯電した電極間の引力・斥力）"><option value="">---</option><option value="各種電気量を直流信号に変換して測定">各種電気量を直流信号に変換して測定</option><option value="固定コイルの磁界と可動鉄片の吸引力">固定コイルの磁界と可動鉄片の吸引力</option><option value="静電力（帯電した電極間の引力・斥力）">静電力（帯電した電極間の引力・斥力）</option><option value="固定磁石と可動コイルの磁界の相互作用">固定磁石と可動コイルの磁界の相互作用</option><option value="熱電対の起電力を可動コイル形で測定">熱電対の起電力を可動コイル形で測定</option><option value="整流器で直流に変換後、可動コイル形で測定">整流器で直流に変換後、可動コイル形で測定</option><option value="回転磁界と渦電流の相互作用">回転磁界と渦電流の相互作用</option><option value="可動コイルと固定コイルの磁界の相互作用">可動コイルと固定コイルの磁界の相互作用</option></select><div class="ans-hint" id="hint_sel_pri_3">✓ 正解：静電力（帯電した電極間の引力・斥力）</div></td>
+      <td class="sel-cell" id="tc_rd_3"><select id="sel_rd_3" data-ans="実効値"><option value="">---</option><option value="平均値（実効値目盛）">平均値（実効値目盛）</option><option value="各種電気量">各種電気量</option><option value="実効値">実効値</option><option value="平均値">平均値</option></select><div class="ans-hint" id="hint_sel_rd_3">✓ 正解：実効値</div></td>
+      <td class="sel-cell" id="tc_da_3"><select id="sel_da_3" data-ans="AC/DC（交直両用）"><option value="">---</option><option value="AC（交流）">AC（交流）</option><option value="AC/DC（交直両用）">AC/DC（交直両用）</option><option value="DC（直流）">DC（直流）</option></select><div class="ans-hint" id="hint_sel_da_3">✓ 正解：AC/DC（交直両用）</div></td>
+      <td class="usage-cell" id="tc_us_3"><div class="usage-grid">
+        <div class="usage-item" id="uitem_3_電圧計">
+          <input type="checkbox" id="cb_3_電圧計">
+          <label for="cb_3_電圧計">電圧計</label>
+        </div>
+        <div class="usage-item" id="uitem_3_電流計">
+          <input type="checkbox" id="cb_3_電流計">
+          <label for="cb_3_電流計">電流計</label>
+        </div>
+        <div class="usage-item" id="uitem_3_電力計">
+          <input type="checkbox" id="cb_3_電力計">
+          <label for="cb_3_電力計">電力計</label>
+        </div>
+        <div class="usage-item" id="uitem_3_電力量計">
+          <input type="checkbox" id="cb_3_電力量計">
+          <label for="cb_3_電力量計">電力量計</label>
+        </div>
+        <div class="usage-item" id="uitem_3_抵抗計">
+          <input type="checkbox" id="cb_3_抵抗計">
+          <label for="cb_3_抵抗計">抵抗計</label>
+        </div>
+        <div class="usage-item" id="uitem_3_温度計">
+          <input type="checkbox" id="cb_3_温度計">
+          <label for="cb_3_温度計">温度計</label>
+        </div>
+        <div class="usage-item" id="uitem_3_回転計">
+          <input type="checkbox" id="cb_3_回転計">
+          <label for="cb_3_回転計">回転計</label>
+        </div>
+        <div class="usage-item" id="uitem_3_周波数計">
+          <input type="checkbox" id="cb_3_周波数計">
+          <label for="cb_3_周波数計">周波数計</label>
+        </div>
+        <div class="usage-item" id="uitem_3_力率計">
+          <input type="checkbox" id="cb_3_力率計">
+          <label for="cb_3_力率計">力率計</label>
+        </div>
+        <div class="usage-item" id="uitem_3_位相計">
+          <input type="checkbox" id="cb_3_位相計">
+          <label for="cb_3_位相計">位相計</label>
+        </div><div id="uverd_3"></div><div class="usage-ans-hint" id="uans_3"></div></div></td>
+      <td class="sel-cell" id="tc_ft_3"><select id="sel_ft_3" data-ans="入力インピーダンスが極めて高く、高電圧測定に適する"><option value="">---</option><option value="丈夫で安価／直流は誤差大で使用不可">丈夫で安価／直流は誤差大で使用不可</option><option value="高感度／外部磁界の影響小／消費電力小">高感度／外部磁界の影響小／消費電力小</option><option value="構造が堅牢でトルクが大きい。周波数特性は良くない">構造が堅牢でトルクが大きい。周波数特性は良くない</option><option value="高周波まで測定可能で真の実効値を示す。過負荷に弱い">高周波まで測定可能で真の実効値を示す。過負荷に弱い</option><option value="高感度で周波数特性が良い。波形歪みの影響を受ける">高感度で周波数特性が良い。波形歪みの影響を受ける</option><option value="各種電気量を直流信号に変換する。遠隔測定や記録に適する">各種電気量を直流信号に変換する。遠隔測定や記録に適する</option><option value="入力インピーダンスが極めて高く、高電圧測定に適する">入力インピーダンスが極めて高く、高電圧測定に適する</option><option value="交流・直流両用の精密電力計として使用可">交流・直流両用の精密電力計として使用可</option></select><div class="ans-hint" id="hint_sel_ft_3">✓ 正解：入力インピーダンスが極めて高く、高電圧測定に適する</div></td>
+    </tr><tr>
+      <td class="name-cell">誘導形</td>
+      <td class="sel-cell" id="tc_pri_4"><select id="sel_pri_4" data-ans="回転磁界と渦電流の相互作用"><option value="">---</option><option value="可動コイルと固定コイルの磁界の相互作用">可動コイルと固定コイルの磁界の相互作用</option><option value="各種電気量を直流信号に変換して測定">各種電気量を直流信号に変換して測定</option><option value="固定磁石と可動コイルの磁界の相互作用">固定磁石と可動コイルの磁界の相互作用</option><option value="整流器で直流に変換後、可動コイル形で測定">整流器で直流に変換後、可動コイル形で測定</option><option value="回転磁界と渦電流の相互作用">回転磁界と渦電流の相互作用</option><option value="静電力（帯電した電極間の引力・斥力）">静電力（帯電した電極間の引力・斥力）</option><option value="熱電対の起電力を可動コイル形で測定">熱電対の起電力を可動コイル形で測定</option><option value="固定コイルの磁界と可動鉄片の吸引力">固定コイルの磁界と可動鉄片の吸引力</option></select><div class="ans-hint" id="hint_sel_pri_4">✓ 正解：回転磁界と渦電流の相互作用</div></td>
+      <td class="sel-cell" id="tc_rd_4"><select id="sel_rd_4" data-ans="実効値"><option value="">---</option><option value="平均値（実効値目盛）">平均値（実効値目盛）</option><option value="平均値">平均値</option><option value="実効値">実効値</option><option value="各種電気量">各種電気量</option></select><div class="ans-hint" id="hint_sel_rd_4">✓ 正解：実効値</div></td>
+      <td class="sel-cell" id="tc_da_4"><select id="sel_da_4" data-ans="AC（交流）"><option value="">---</option><option value="AC/DC（交直両用）">AC/DC（交直両用）</option><option value="AC（交流）">AC（交流）</option><option value="DC（直流）">DC（直流）</option></select><div class="ans-hint" id="hint_sel_da_4">✓ 正解：AC（交流）</div></td>
+      <td class="usage-cell" id="tc_us_4"><div class="usage-grid">
+        <div class="usage-item" id="uitem_4_電圧計">
+          <input type="checkbox" id="cb_4_電圧計">
+          <label for="cb_4_電圧計">電圧計</label>
+        </div>
+        <div class="usage-item" id="uitem_4_電流計">
+          <input type="checkbox" id="cb_4_電流計">
+          <label for="cb_4_電流計">電流計</label>
+        </div>
+        <div class="usage-item" id="uitem_4_電力計">
+          <input type="checkbox" id="cb_4_電力計">
+          <label for="cb_4_電力計">電力計</label>
+        </div>
+        <div class="usage-item" id="uitem_4_電力量計">
+          <input type="checkbox" id="cb_4_電力量計">
+          <label for="cb_4_電力量計">電力量計</label>
+        </div>
+        <div class="usage-item" id="uitem_4_抵抗計">
+          <input type="checkbox" id="cb_4_抵抗計">
+          <label for="cb_4_抵抗計">抵抗計</label>
+        </div>
+        <div class="usage-item" id="uitem_4_温度計">
+          <input type="checkbox" id="cb_4_温度計">
+          <label for="cb_4_温度計">温度計</label>
+        </div>
+        <div class="usage-item" id="uitem_4_回転計">
+          <input type="checkbox" id="cb_4_回転計">
+          <label for="cb_4_回転計">回転計</label>
+        </div>
+        <div class="usage-item" id="uitem_4_周波数計">
+          <input type="checkbox" id="cb_4_周波数計">
+          <label for="cb_4_周波数計">周波数計</label>
+        </div>
+        <div class="usage-item" id="uitem_4_力率計">
+          <input type="checkbox" id="cb_4_力率計">
+          <label for="cb_4_力率計">力率計</label>
+        </div>
+        <div class="usage-item" id="uitem_4_位相計">
+          <input type="checkbox" id="cb_4_位相計">
+          <label for="cb_4_位相計">位相計</label>
+        </div><div id="uverd_4"></div><div class="usage-ans-hint" id="uans_4"></div></div></td>
+      <td class="sel-cell" id="tc_ft_4"><select id="sel_ft_4" data-ans="構造が堅牢でトルクが大きい。周波数特性は良くない"><option value="">---</option><option value="各種電気量を直流信号に変換する。遠隔測定や記録に適する">各種電気量を直流信号に変換する。遠隔測定や記録に適する</option><option value="高感度／外部磁界の影響小／消費電力小">高感度／外部磁界の影響小／消費電力小</option><option value="丈夫で安価／直流は誤差大で使用不可">丈夫で安価／直流は誤差大で使用不可</option><option value="高感度で周波数特性が良い。波形歪みの影響を受ける">高感度で周波数特性が良い。波形歪みの影響を受ける</option><option value="入力インピーダンスが極めて高く、高電圧測定に適する">入力インピーダンスが極めて高く、高電圧測定に適する</option><option value="構造が堅牢でトルクが大きい。周波数特性は良くない">構造が堅牢でトルクが大きい。周波数特性は良くない</option><option value="交流・直流両用の精密電力計として使用可">交流・直流両用の精密電力計として使用可</option><option value="高周波まで測定可能で真の実効値を示す。過負荷に弱い">高周波まで測定可能で真の実効値を示す。過負荷に弱い</option></select><div class="ans-hint" id="hint_sel_ft_4">✓ 正解：構造が堅牢でトルクが大きい。周波数特性は良くない</div></td>
+    </tr><tr>
+      <td class="name-cell">整流形</td>
+      <td class="sel-cell" id="tc_pri_5"><select id="sel_pri_5" data-ans="整流器で直流に変換後、可動コイル形で測定"><option value="">---</option><option value="可動コイルと固定コイルの磁界の相互作用">可動コイルと固定コイルの磁界の相互作用</option><option value="回転磁界と渦電流の相互作用">回転磁界と渦電流の相互作用</option><option value="固定磁石と可動コイルの磁界の相互作用">固定磁石と可動コイルの磁界の相互作用</option><option value="固定コイルの磁界と可動鉄片の吸引力">固定コイルの磁界と可動鉄片の吸引力</option><option value="静電力（帯電した電極間の引力・斥力）">静電力（帯電した電極間の引力・斥力）</option><option value="各種電気量を直流信号に変換して測定">各種電気量を直流信号に変換して測定</option><option value="整流器で直流に変換後、可動コイル形で測定">整流器で直流に変換後、可動コイル形で測定</option><option value="熱電対の起電力を可動コイル形で測定">熱電対の起電力を可動コイル形で測定</option></select><div class="ans-hint" id="hint_sel_pri_5">✓ 正解：整流器で直流に変換後、可動コイル形で測定</div></td>
+      <td class="sel-cell" id="tc_rd_5"><select id="sel_rd_5" data-ans="平均値（実効値目盛）"><option value="">---</option><option value="各種電気量">各種電気量</option><option value="実効値">実効値</option><option value="平均値（実効値目盛）">平均値（実効値目盛）</option><option value="平均値">平均値</option></select><div class="ans-hint" id="hint_sel_rd_5">✓ 正解：平均値（実効値目盛）</div></td>
+      <td class="sel-cell" id="tc_da_5"><select id="sel_da_5" data-ans="AC（交流）"><option value="">---</option><option value="AC/DC（交直両用）">AC/DC（交直両用）</option><option value="DC（直流）">DC（直流）</option><option value="AC（交流）">AC（交流）</option></select><div class="ans-hint" id="hint_sel_da_5">✓ 正解：AC（交流）</div></td>
+      <td class="usage-cell" id="tc_us_5"><div class="usage-grid">
+        <div class="usage-item" id="uitem_5_電圧計">
+          <input type="checkbox" id="cb_5_電圧計">
+          <label for="cb_5_電圧計">電圧計</label>
+        </div>
+        <div class="usage-item" id="uitem_5_電流計">
+          <input type="checkbox" id="cb_5_電流計">
+          <label for="cb_5_電流計">電流計</label>
+        </div>
+        <div class="usage-item" id="uitem_5_電力計">
+          <input type="checkbox" id="cb_5_電力計">
+          <label for="cb_5_電力計">電力計</label>
+        </div>
+        <div class="usage-item" id="uitem_5_電力量計">
+          <input type="checkbox" id="cb_5_電力量計">
+          <label for="cb_5_電力量計">電力量計</label>
+        </div>
+        <div class="usage-item" id="uitem_5_抵抗計">
+          <input type="checkbox" id="cb_5_抵抗計">
+          <label for="cb_5_抵抗計">抵抗計</label>
+        </div>
+        <div class="usage-item" id="uitem_5_温度計">
+          <input type="checkbox" id="cb_5_温度計">
+          <label for="cb_5_温度計">温度計</label>
+        </div>
+        <div class="usage-item" id="uitem_5_回転計">
+          <input type="checkbox" id="cb_5_回転計">
+          <label for="cb_5_回転計">回転計</label>
+        </div>
+        <div class="usage-item" id="uitem_5_周波数計">
+          <input type="checkbox" id="cb_5_周波数計">
+          <label for="cb_5_周波数計">周波数計</label>
+        </div>
+        <div class="usage-item" id="uitem_5_力率計">
+          <input type="checkbox" id="cb_5_力率計">
+          <label for="cb_5_力率計">力率計</label>
+        </div>
+        <div class="usage-item" id="uitem_5_位相計">
+          <input type="checkbox" id="cb_5_位相計">
+          <label for="cb_5_位相計">位相計</label>
+        </div><div id="uverd_5"></div><div class="usage-ans-hint" id="uans_5"></div></div></td>
+      <td class="sel-cell" id="tc_ft_5"><select id="sel_ft_5" data-ans="高感度で周波数特性が良い。波形歪みの影響を受ける"><option value="">---</option><option value="高感度／外部磁界の影響小／消費電力小">高感度／外部磁界の影響小／消費電力小</option><option value="構造が堅牢でトルクが大きい。周波数特性は良くない">構造が堅牢でトルクが大きい。周波数特性は良くない</option><option value="丈夫で安価／直流は誤差大で使用不可">丈夫で安価／直流は誤差大で使用不可</option><option value="各種電気量を直流信号に変換する。遠隔測定や記録に適する">各種電気量を直流信号に変換する。遠隔測定や記録に適する</option><option value="高感度で周波数特性が良い。波形歪みの影響を受ける">高感度で周波数特性が良い。波形歪みの影響を受ける</option><option value="入力インピーダンスが極めて高く、高電圧測定に適する">入力インピーダンスが極めて高く、高電圧測定に適する</option><option value="交流・直流両用の精密電力計として使用可">交流・直流両用の精密電力計として使用可</option><option value="高周波まで測定可能で真の実効値を示す。過負荷に弱い">高周波まで測定可能で真の実効値を示す。過負荷に弱い</option></select><div class="ans-hint" id="hint_sel_ft_5">✓ 正解：高感度で周波数特性が良い。波形歪みの影響を受ける</div></td>
+    </tr><tr>
+      <td class="name-cell">熱電対形</td>
+      <td class="sel-cell" id="tc_pri_6"><select id="sel_pri_6" data-ans="熱電対の起電力を可動コイル形で測定"><option value="">---</option><option value="固定磁石と可動コイルの磁界の相互作用">固定磁石と可動コイルの磁界の相互作用</option><option value="静電力（帯電した電極間の引力・斥力）">静電力（帯電した電極間の引力・斥力）</option><option value="熱電対の起電力を可動コイル形で測定">熱電対の起電力を可動コイル形で測定</option><option value="固定コイルの磁界と可動鉄片の吸引力">固定コイルの磁界と可動鉄片の吸引力</option><option value="回転磁界と渦電流の相互作用">回転磁界と渦電流の相互作用</option><option value="各種電気量を直流信号に変換して測定">各種電気量を直流信号に変換して測定</option><option value="可動コイルと固定コイルの磁界の相互作用">可動コイルと固定コイルの磁界の相互作用</option><option value="整流器で直流に変換後、可動コイル形で測定">整流器で直流に変換後、可動コイル形で測定</option></select><div class="ans-hint" id="hint_sel_pri_6">✓ 正解：熱電対の起電力を可動コイル形で測定</div></td>
+      <td class="sel-cell" id="tc_rd_6"><select id="sel_rd_6" data-ans="実効値"><option value="">---</option><option value="実効値">実効値</option><option value="平均値">平均値</option><option value="各種電気量">各種電気量</option><option value="平均値（実効値目盛）">平均値（実効値目盛）</option></select><div class="ans-hint" id="hint_sel_rd_6">✓ 正解：実効値</div></td>
+      <td class="sel-cell" id="tc_da_6"><select id="sel_da_6" data-ans="AC/DC（交直両用）"><option value="">---</option><option value="AC（交流）">AC（交流）</option><option value="DC（直流）">DC（直流）</option><option value="AC/DC（交直両用）">AC/DC（交直両用）</option></select><div class="ans-hint" id="hint_sel_da_6">✓ 正解：AC/DC（交直両用）</div></td>
+      <td class="usage-cell" id="tc_us_6"><div class="usage-grid">
+        <div class="usage-item" id="uitem_6_電圧計">
+          <input type="checkbox" id="cb_6_電圧計">
+          <label for="cb_6_電圧計">電圧計</label>
+        </div>
+        <div class="usage-item" id="uitem_6_電流計">
+          <input type="checkbox" id="cb_6_電流計">
+          <label for="cb_6_電流計">電流計</label>
+        </div>
+        <div class="usage-item" id="uitem_6_電力計">
+          <input type="checkbox" id="cb_6_電力計">
+          <label for="cb_6_電力計">電力計</label>
+        </div>
+        <div class="usage-item" id="uitem_6_電力量計">
+          <input type="checkbox" id="cb_6_電力量計">
+          <label for="cb_6_電力量計">電力量計</label>
+        </div>
+        <div class="usage-item" id="uitem_6_抵抗計">
+          <input type="checkbox" id="cb_6_抵抗計">
+          <label for="cb_6_抵抗計">抵抗計</label>
+        </div>
+        <div class="usage-item" id="uitem_6_温度計">
+          <input type="checkbox" id="cb_6_温度計">
+          <label for="cb_6_温度計">温度計</label>
+        </div>
+        <div class="usage-item" id="uitem_6_回転計">
+          <input type="checkbox" id="cb_6_回転計">
+          <label for="cb_6_回転計">回転計</label>
+        </div>
+        <div class="usage-item" id="uitem_6_周波数計">
+          <input type="checkbox" id="cb_6_周波数計">
+          <label for="cb_6_周波数計">周波数計</label>
+        </div>
+        <div class="usage-item" id="uitem_6_力率計">
+          <input type="checkbox" id="cb_6_力率計">
+          <label for="cb_6_力率計">力率計</label>
+        </div>
+        <div class="usage-item" id="uitem_6_位相計">
+          <input type="checkbox" id="cb_6_位相計">
+          <label for="cb_6_位相計">位相計</label>
+        </div><div id="uverd_6"></div><div class="usage-ans-hint" id="uans_6"></div></div></td>
+      <td class="sel-cell" id="tc_ft_6"><select id="sel_ft_6" data-ans="高周波まで測定可能で真の実効値を示す。過負荷に弱い"><option value="">---</option><option value="高感度で周波数特性が良い。波形歪みの影響を受ける">高感度で周波数特性が良い。波形歪みの影響を受ける</option><option value="高感度／外部磁界の影響小／消費電力小">高感度／外部磁界の影響小／消費電力小</option><option value="丈夫で安価／直流は誤差大で使用不可">丈夫で安価／直流は誤差大で使用不可</option><option value="高周波まで測定可能で真の実効値を示す。過負荷に弱い">高周波まで測定可能で真の実効値を示す。過負荷に弱い</option><option value="入力インピーダンスが極めて高く、高電圧測定に適する">入力インピーダンスが極めて高く、高電圧測定に適する</option><option value="各種電気量を直流信号に変換する。遠隔測定や記録に適する">各種電気量を直流信号に変換する。遠隔測定や記録に適する</option><option value="交流・直流両用の精密電力計として使用可">交流・直流両用の精密電力計として使用可</option><option value="構造が堅牢でトルクが大きい。周波数特性は良くない">構造が堅牢でトルクが大きい。周波数特性は良くない</option></select><div class="ans-hint" id="hint_sel_ft_6">✓ 正解：高周波まで測定可能で真の実効値を示す。過負荷に弱い</div></td>
+    </tr><tr>
+      <td class="name-cell">トランスデューサ形</td>
+      <td class="sel-cell" id="tc_pri_7"><select id="sel_pri_7" data-ans="各種電気量を直流信号に変換して測定"><option value="">---</option><option value="固定磁石と可動コイルの磁界の相互作用">固定磁石と可動コイルの磁界の相互作用</option><option value="静電力（帯電した電極間の引力・斥力）">静電力（帯電した電極間の引力・斥力）</option><option value="可動コイルと固定コイルの磁界の相互作用">可動コイルと固定コイルの磁界の相互作用</option><option value="熱電対の起電力を可動コイル形で測定">熱電対の起電力を可動コイル形で測定</option><option value="固定コイルの磁界と可動鉄片の吸引力">固定コイルの磁界と可動鉄片の吸引力</option><option value="各種電気量を直流信号に変換して測定">各種電気量を直流信号に変換して測定</option><option value="回転磁界と渦電流の相互作用">回転磁界と渦電流の相互作用</option><option value="整流器で直流に変換後、可動コイル形で測定">整流器で直流に変換後、可動コイル形で測定</option></select><div class="ans-hint" id="hint_sel_pri_7">✓ 正解：各種電気量を直流信号に変換して測定</div></td>
+      <td class="sel-cell" id="tc_rd_7"><select id="sel_rd_7" data-ans="各種電気量"><option value="">---</option><option value="平均値（実効値目盛）">平均値（実効値目盛）</option><option value="実効値">実効値</option><option value="平均値">平均値</option><option value="各種電気量">各種電気量</option></select><div class="ans-hint" id="hint_sel_rd_7">✓ 正解：各種電気量</div></td>
+      <td class="sel-cell" id="tc_da_7"><select id="sel_da_7" data-ans="AC/DC（交直両用）"><option value="">---</option><option value="AC/DC（交直両用）">AC/DC（交直両用）</option><option value="DC（直流）">DC（直流）</option><option value="AC（交流）">AC（交流）</option></select><div class="ans-hint" id="hint_sel_da_7">✓ 正解：AC/DC（交直両用）</div></td>
+      <td class="usage-cell" id="tc_us_7"><div class="usage-grid">
+        <div class="usage-item" id="uitem_7_電圧計">
+          <input type="checkbox" id="cb_7_電圧計">
+          <label for="cb_7_電圧計">電圧計</label>
+        </div>
+        <div class="usage-item" id="uitem_7_電流計">
+          <input type="checkbox" id="cb_7_電流計">
+          <label for="cb_7_電流計">電流計</label>
+        </div>
+        <div class="usage-item" id="uitem_7_電力計">
+          <input type="checkbox" id="cb_7_電力計">
+          <label for="cb_7_電力計">電力計</label>
+        </div>
+        <div class="usage-item" id="uitem_7_電力量計">
+          <input type="checkbox" id="cb_7_電力量計">
+          <label for="cb_7_電力量計">電力量計</label>
+        </div>
+        <div class="usage-item" id="uitem_7_抵抗計">
+          <input type="checkbox" id="cb_7_抵抗計">
+          <label for="cb_7_抵抗計">抵抗計</label>
+        </div>
+        <div class="usage-item" id="uitem_7_温度計">
+          <input type="checkbox" id="cb_7_温度計">
+          <label for="cb_7_温度計">温度計</label>
+        </div>
+        <div class="usage-item" id="uitem_7_回転計">
+          <input type="checkbox" id="cb_7_回転計">
+          <label for="cb_7_回転計">回転計</label>
+        </div>
+        <div class="usage-item" id="uitem_7_周波数計">
+          <input type="checkbox" id="cb_7_周波数計">
+          <label for="cb_7_周波数計">周波数計</label>
+        </div>
+        <div class="usage-item" id="uitem_7_力率計">
+          <input type="checkbox" id="cb_7_力率計">
+          <label for="cb_7_力率計">力率計</label>
+        </div>
+        <div class="usage-item" id="uitem_7_位相計">
+          <input type="checkbox" id="cb_7_位相計">
+          <label for="cb_7_位相計">位相計</label>
+        </div><div id="uverd_7"></div><div class="usage-ans-hint" id="uans_7"></div></div></td>
+      <td class="sel-cell" id="tc_ft_7"><select id="sel_ft_7" data-ans="各種電気量を直流信号に変換する。遠隔測定や記録に適する"><option value="">---</option><option value="高感度／外部磁界の影響小／消費電力小">高感度／外部磁界の影響小／消費電力小</option><option value="構造が堅牢でトルクが大きい。周波数特性は良くない">構造が堅牢でトルクが大きい。周波数特性は良くない</option><option value="交流・直流両用の精密電力計として使用可">交流・直流両用の精密電力計として使用可</option><option value="各種電気量を直流信号に変換する。遠隔測定や記録に適する">各種電気量を直流信号に変換する。遠隔測定や記録に適する</option><option value="入力インピーダンスが極めて高く、高電圧測定に適する">入力インピーダンスが極めて高く、高電圧測定に適する</option><option value="丈夫で安価／直流は誤差大で使用不可">丈夫で安価／直流は誤差大で使用不可</option><option value="高感度で周波数特性が良い。波形歪みの影響を受ける">高感度で周波数特性が良い。波形歪みの影響を受ける</option><option value="高周波まで測定可能で真の実効値を示す。過負荷に弱い">高周波まで測定可能で真の実効値を示す。過負荷に弱い</option></select><div class="ans-hint" id="hint_sel_ft_7">✓ 正解：各種電気量を直流信号に変換する。遠隔測定や記録に適する</div></td>
+    </tr></tbody>
+    </table>
+  </div>
+</div>
+
+<p class="footer-note">
+  ※採点ボタンで全列の正誤を判定（緑＝正解 / 赤＝不正解）。用途はすべて正しく選択できた場合のみ正解。<br>
+  ※「答えを見る」は自分の選択を変えずに、間違えた項目の正解を下に表示します。
+</p>
+
+<script>
+const ALL_USAGE = ["電圧計","電流計","電力計","電力量計","抵抗計","温度計","回転計","周波数計","力率計","位相計"];
+
+const instruments = [
+  {
+    name: "永久磁石可動コイル形",
+    principle: "固定磁石と可動コイルの磁界の相互作用",
+    reading: "平均値",
+    dcac: "DC（直流）",
+    usage: ["電圧計","電流計","抵抗計","温度計","回転計"],
+    feature: "高感度／外部磁界の影響小／消費電力小"
+  },
+  {
+    name: "可動鉄片形",
+    principle: "固定コイルの磁界と可動鉄片の吸引力",
+    reading: "実効値",
+    dcac: "AC（交流）",
+    usage: ["電圧計","電流計"],
+    feature: "丈夫で安価／直流は誤差大で使用不可"
+  },
+  {
+    name: "電流力計形",
+    principle: "可動コイルと固定コイルの磁界の相互作用",
+    reading: "実効値",
+    dcac: "AC/DC（交直両用）",
+    usage: ["電力計","電圧計","電流計"],
+    feature: "交流・直流両用の精密電力計として使用可"
+  },
+  {
+    name: "静電形",
+    principle: "静電力（帯電した電極間の引力・斥力）",
+    reading: "実効値",
+    dcac: "AC/DC（交直両用）",
+    usage: ["電圧計"],
+    feature: "入力インピーダンスが極めて高く、高電圧測定に適する"
+  },
+  {
+    name: "誘導形",
+    principle: "回転磁界と渦電流の相互作用",
+    reading: "実効値",
+    dcac: "AC（交流）",
+    usage: ["電力計","電力量計","電圧計","電流計"],
+    feature: "構造が堅牢でトルクが大きい。周波数特性は良くない"
+  },
+  {
+    name: "整流形",
+    principle: "整流器で直流に変換後、可動コイル形で測定",
+    reading: "平均値（実効値目盛）",
+    dcac: "AC（交流）",
+    usage: ["電圧計","電流計"],
+    feature: "高感度で周波数特性が良い。波形歪みの影響を受ける"
+  },
+  {
+    name: "熱電対形",
+    principle: "熱電対の起電力を可動コイル形で測定",
+    reading: "実効値",
+    dcac: "AC/DC（交直両用）",
+    usage: ["電圧計","電流計","温度計","電力計"],
+    feature: "高周波まで測定可能で真の実効値を示す。過負荷に弱い"
+  },
+  {
+    name: "トランスデューサ形",
+    principle: "各種電気量を直流信号に変換して測定",
+    reading: "各種電気量",
+    dcac: "AC/DC（交直両用）",
+    usage: ["電圧計","電流計","電力計","周波数計","力率計","位相計"],
+    feature: "各種電気量を直流信号に変換する。遠隔測定や記録に適する"
+  }
+];
+
+const principleOpts = [
+  "固定磁石と可動コイルの磁界の相互作用",
+  "固定コイルの磁界と可動鉄片の吸引力",
+  "可動コイルと固定コイルの磁界の相互作用",
+  "静電力（帯電した電極間の引力・斥力）",
+  "回転磁界と渦電流の相互作用",
+  "整流器で直流に変換後、可動コイル形で測定",
+  "熱電対の起電力を可動コイル形で測定",
+  "各種電気量を直流信号に変換して測定"
+];
+const readingOpts = ["平均値","実効値","平均値（実効値目盛）","各種電気量"];
+const dcacOpts    = ["AC（交流）","DC（直流）","AC/DC（交直両用）"];
+const featureOpts = [
+  "高感度／外部磁界の影響小／消費電力小",
+  "丈夫で安価／直流は誤差大で使用不可",
+  "交流・直流両用の精密電力計として使用可",
+  "入力インピーダンスが極めて高く、高電圧測定に適する",
+  "構造が堅牢でトルクが大きい。周波数特性は良くない",
+  "高感度で周波数特性が良い。波形歪みの影響を受ける",
+  "高周波まで測定可能で真の実効値を示す。過負荷に弱い",
+  "各種電気量を直流信号に変換する。遠隔測定や記録に適する"
+];
+
+function shuffle(a) { return [...a].sort(() => Math.random() - 0.5); }
+function cbKey(u) { return u.replace(/[・]/g, '_'); }
+
+function makeSelect(opts, ans, id) {
+  let h = `<select id="${id}" data-ans="${ans}"><option value="">---</option>`;
+  shuffle(opts).forEach(o => { h += `<option value="${o}">${o}</option>`; });
+  h += `</select>`;
+  h += `<div class="ans-hint" id="hint_${id}">✓ 正解：${ans}</div>`;
+  return h;
+}
+
+let answersVisible = false;
+
+function buildTable() {
+  const tb = document.getElementById("tbody");
+  tb.innerHTML = "";
+  instruments.forEach((inst, i) => {
+    const tr = document.createElement("tr");
+
+    let usageHtml = `<div class="usage-grid">`;
+    ALL_USAGE.forEach(u => {
+      const k = cbKey(u);
+      usageHtml += `
+        <div class="usage-item" id="uitem_${i}_${k}">
+          <input type="checkbox" id="cb_${i}_${k}">
+          <label for="cb_${i}_${k}">${u}</label>
+        </div>`;
+    });
+    usageHtml += `<div id="uverd_${i}"></div>`;
+    usageHtml += `<div class="usage-ans-hint" id="uans_${i}"></div>`;
+    usageHtml += `</div>`;
+
+    tr.innerHTML = `
+      <td class="name-cell">${inst.name}</td>
+      <td class="sel-cell" id="tc_pri_${i}">${makeSelect(principleOpts, inst.principle, `sel_pri_${i}`)}</td>
+      <td class="sel-cell" id="tc_rd_${i}">${makeSelect(readingOpts,    inst.reading,   `sel_rd_${i}`)}</td>
+      <td class="sel-cell" id="tc_da_${i}">${makeSelect(dcacOpts,       inst.dcac,      `sel_da_${i}`)}</td>
+      <td class="usage-cell" id="tc_us_${i}">${usageHtml}</td>
+      <td class="sel-cell" id="tc_ft_${i}">${makeSelect(featureOpts,    inst.feature,   `sel_ft_${i}`)}</td>
+    `;
+    tb.appendChild(tr);
+  });
+  answersVisible = false;
+  calcScore(false);
+}
+
+function calcScore(mark) {
+  let correct = 0, total = 0;
+
+  instruments.forEach((inst, i) => {
+    // ドロップダウン4列
+    ["pri","rd","da","ft"].forEach(k => {
+      total++;
+      const s  = document.getElementById(`sel_${k}_${i}`);
+      const td = document.getElementById(`tc_${k}_${i}`);
+      const ok = s && s.value !== "" && s.value === s.dataset.ans;
+      if (mark) td.className = ok ? "sel-cell correct" : "sel-cell wrong";
+      else       td.className = "sel-cell";
+      if (ok) correct++;
+    });
+
+    // 用途
+    total++;
+    const correctSet = new Set(inst.usage);
+    const checkedSet = new Set();
+    ALL_USAGE.forEach(u => {
+      const cb = document.getElementById(`cb_${i}_${cbKey(u)}`);
+      if (cb && cb.checked) checkedSet.add(u);
+    });
+    const usageOk =
+      correctSet.size === checkedSet.size &&
+      [...correctSet].every(u => checkedSet.has(u));
+
+    const tcUs = document.getElementById(`tc_us_${i}`);
+    const verd = document.getElementById(`uverd_${i}`);
+
+    if (mark) {
+      tcUs.className = usageOk ? "usage-cell correct" : "usage-cell wrong";
+      ALL_USAGE.forEach(u => {
+        const item = document.getElementById(`uitem_${i}_${cbKey(u)}`);
+        if (!item) return;
+        const inAns = correctSet.has(u);
+        const inChk = checkedSet.has(u);
+        item.className = "usage-item";
+        if      (inAns &&  inChk) item.className += " u-ok";
+        else if (inAns && !inChk) item.className += " u-ng";
+        else if (!inAns && inChk) item.className += " u-ng";
+      });
+      verd.innerHTML = usageOk
+        ? `<span class="usage-verdict ok">✓ 正解</span>`
+        : `<span class="usage-verdict ng">✗ 不正解</span>`;
+    } else {
+      tcUs.className = "usage-cell";
+      ALL_USAGE.forEach(u => {
+        const item = document.getElementById(`uitem_${i}_${cbKey(u)}`);
+        if (item) item.className = "usage-item";
+      });
+      verd.innerHTML = "";
+    }
+    if (usageOk) correct++;
+  });
+
+  document.getElementById("score").textContent = `${correct} / ${total}`;
+}
+
+function checkAll() { calcScore(true); }
+
+function toggleAnswers() {
+  answersVisible = !answersVisible;
+  instruments.forEach((inst, i) => {
+    ["pri","rd","da","ft"].forEach(k => {
+      const s    = document.getElementById(`sel_${k}_${i}`);
+      const hint = document.getElementById(`hint_sel_${k}_${i}`);
+      if (!s || !hint) return;
+      const wrong = s.value !== s.dataset.ans;
+      if (answersVisible && wrong) hint.classList.add("show");
+      else hint.classList.remove("show");
+    });
+
+    const correctSet = new Set(inst.usage);
+    const checkedSet = new Set();
+    ALL_USAGE.forEach(u => {
+      const cb = document.getElementById(`cb_${i}_${cbKey(u)}`);
+      if (cb && cb.checked) checkedSet.add(u);
+    });
+    const usageOk =
+      correctSet.size === checkedSet.size &&
+      [...correctSet].every(u => checkedSet.has(u));
+
+    const uans = document.getElementById(`uans_${i}`);
+    if (answersVisible && !usageOk) {
+      uans.innerHTML = `✓ 正解：${inst.usage.join("・")}`;
+      uans.classList.add("show");
+    } else {
+      uans.classList.remove("show");
+      uans.innerHTML = "";
+    }
+  });
+}
+
+function resetAll() {
+  instruments.forEach((_, i) => {
+    ["pri","rd","da","ft"].forEach(k => {
+      const s    = document.getElementById(`sel_${k}_${i}`);
+      const td   = document.getElementById(`tc_${k}_${i}`);
+      const hint = document.getElementById(`hint_sel_${k}_${i}`);
+      if (s)    s.value = "";
+      if (td)   td.className = "sel-cell";
+      if (hint) hint.classList.remove("show");
+    });
+    ALL_USAGE.forEach(u => {
+      const cb   = document.getElementById(`cb_${i}_${cbKey(u)}`);
+      const item = document.getElementById(`uitem_${i}_${cbKey(u)}`);
+      if (cb)   cb.checked = false;
+      if (item) item.className = "usage-item";
+    });
+    const tcUs = document.getElementById(`tc_us_${i}`);
+    const verd = document.getElementById(`uverd_${i}`);
+    const uans = document.getElementById(`uans_${i}`);
+    if (tcUs) tcUs.className = "usage-cell";
+    if (verd) verd.innerHTML = "";
+    if (uans) { uans.classList.remove("show"); uans.innerHTML = ""; }
+  });
+  answersVisible = false;
+  calcScore(false);
+}
+
+buildTable();
+</script>
+
+
+</body></html>
